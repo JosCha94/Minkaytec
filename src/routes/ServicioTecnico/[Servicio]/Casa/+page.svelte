@@ -1,4 +1,8 @@
+<script>
+    import {caracteristicas} from "../../../../stores/store";
+</script>
 <div class="container">
+  <p>jode {$caracteristicas}</p> 
   <form action="">
     <h2 class="my-3">Servicio a Casa</h2>
     <h4 class="mb-3">
