@@ -1,4 +1,4 @@
-<a href="#"><i class="bi bi-whatsapp"></i></a>
+<a href="#" title="Llamanos o escribenos a nuestro Whatsapp"><i class="bi bi-whatsapp"></i></a>
 <style>
     .bi-whatsapp{
       position:fixed;
