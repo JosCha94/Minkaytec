@@ -1,4 +1,5 @@
 <script>
+  
   let datosUsuario = {
     idUsuario: null,
     nombres: "",
@@ -6,6 +7,11 @@
     tipo_documento: "",
     numero_documento: "",
     telefono: "",
+    correo: "",
+    password: "",
+  };
+
+  let loginDataUsr = {
     correo: "",
     password: "",
   };
@@ -35,6 +41,29 @@
     alert(data.message);
     if (data.estado == 1) {
       datosUsuario = {};
+    }
+  };
+
+  let loginUsuario = async () => {
+    const dataUsuario = {
+      correo: loginDataUsr.correo,
+      password: loginDataUsr.password,
+    };
+
+    const respuesta = await fetch(
+      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuariologin",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(dataUsuario),
+      }
+    );
+    const data = await respuesta.json();
+    alert(data.message);
+    if (data.estado == 1) {
+      loginDataUsr = {};
     }
   };
 </script>
@@ -342,7 +371,7 @@
             />
           </div>
           <div class="d-flex justify-content-center">
-            <button type="submit" class="btn btn-primary ">Registrarse</button>
+            <button type="submit" class="btn btn-primary">Registrarse</button>
           </div>
         </form>
       </div>
@@ -354,11 +383,12 @@
             type="button"
             class="btn btn-primary"
             on:click|preventDefault={agregarUsuario}>Registrarse</button
-          > -->                
+          > -->
       </div>
     </div>
   </div>
 </div>
+<!-- MODAL LOGIN -->
 <div
   class="modal fade"
   id="modalSesion"
@@ -380,21 +410,28 @@
       <div class="modal-body">
         <form>
           <div class="mb-3">
-            <label for="correoSesion" class="form-label">Correo electronico</label>
-            <input type="email" class="form-control" id="correoSesion">
+            <label for="correoSesion" class="form-label"
+              >Correo electronico</label
+            >
+            <input type="email" 
+            bind:value={loginDataUsr.correo} class="form-control" id="correoSesion" />
           </div>
           <div class="mb-3">
             <label for="passSesion" class="form-label">Contraseña</label>
-            <input type="password" class="form-control" id="passSesion">
+            <input type="password"
+            bind:value={loginDataUsr.password} class="form-control" id="passSesion" />
           </div>
           <!-- <div class="mb-3 form-check">
             <input type="checkbox" class="form-check-input" id="exampleCheck1">
             <label class="form-check-label" for="exampleCheck1">Check me out</label>
           </div> -->
-          <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
-          >Cerrar</button
-        >
+          <button type="submit" class="btn btn-primary"
+          on:click|preventDefault={loginUsuario}>Iniciar Sesión</button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">Cerrar</button
+          >
         </form>
       </div>
       <!-- <div class="modal-footer">

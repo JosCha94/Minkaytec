@@ -1,3 +1,4 @@
+<!-- svelte-ignore a11y-invalid-attribute -->
 <a href="#" title="Llamanos o escribenos a nuestro Whatsapp"><i class="bi bi-whatsapp"></i></a>
 <style>
     .bi-whatsapp{
