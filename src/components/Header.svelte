@@ -1,4 +1,26 @@
 <script>
+// import { checkAutorizacion } from '../auth.js';
+
+//  const Autorizado = checkAutorizacion();
+import { onMount } from 'svelte';
+import { checkAutorizacion } from '../auth.js';
+
+let Autorizado = false;
+
+onMount(() => {
+  Autorizado = checkAutorizacion();
+});
+
+function createCookie(cookieName, cookieValue, expirationDays) {
+	  const d = new Date();
+	  d.setTime(d.getTime() + (expirationDays * 24 * 60 * 60 * 1000));
+	  const expires = "expires="+ d.toUTCString();
+	  document.cookie = cookieName + "=" + cookieValue + ";" + expires + ";path=/";
+	}
+
+  function deleteCookie(name) {
+  document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+}
   
   let datosUsuario = {
     idUsuario: null,
@@ -63,8 +85,30 @@
     const data = await respuesta.json();
     alert(data.message);
     if (data.estado == 1) {
+      createCookie('minkaytec_auth', data.token, 7); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 7 días
       loginDataUsr = {};
+      location.reload();
     }
+  };
+
+  let logoutUsuario = async () => {
+
+    // const respuesta = await fetch(
+    //   "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuariologin",
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    //     body: JSON.stringify(dataUsuario),
+    //   }
+    // );
+    // const data = await respuesta.json();
+    // alert(data.message);
+    // if (data.estado == 1) {
+      deleteCookie("minkaytec_auth");
+      location.reload()
+    // }
   };
 </script>
 
@@ -162,6 +206,22 @@
         </div>
         <div class="offcanvas-body">
           <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+            {#if Autorizado}
+            <li class="nav-item">
+              <button
+                type="button"
+                class="btn btn-link ms-0"
+                data-bs-toggle="modal"
+                data-bs-target="#modalSesion"
+              >
+                Usuario
+              </button>
+            </li>
+            <li>
+              <button type="submit" class="btn btn-danger"
+          on:click|preventDefault={logoutUsuario}>Cerrar Sesión</button>
+            </li>
+            {:else}
             <li class="nav-item">
               <button
                 type="button"
@@ -171,7 +231,7 @@
               >
                 Iniciar Sesión
               </button>
-            </li>
+            </li>            
             <li class="nav-item">
               <button
                 type="button"
@@ -182,6 +242,7 @@
                 Registrarse
               </button>
             </li>
+            {/if}
             <li class="nav-item">
               <a class="nav-link" aria-current="page" href="/">Home</a>
             </li>

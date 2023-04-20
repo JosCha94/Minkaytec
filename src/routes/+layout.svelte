@@ -7,6 +7,8 @@
   import Header from "../components/Header.svelte";
   import Footer from "../components/Footer.svelte";
   import WSP from "../components/BtnWsp.svelte";
+  
+
 </script>
 
 <div class="app mh-100">
