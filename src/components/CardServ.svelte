@@ -17,7 +17,11 @@
         data-bs-toggle="modal"
         data-bs-target="#Modal{servicio}"
       >
-        <h3>{servicio}</h3>
+      {#if servicio == 'Instalación_de_programas'}
+        <h3>Instalación de programas</h3>
+      {:else}
+      <h3>{servicio}</h3>
+      {/if}
       </button>
     </div>
   </div>
@@ -32,13 +36,17 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h1 class="modal-title fs-5" id="Modal{servicio}Label">{servicio}</h1>
-          <button
+          <h1 class="modal-title fs-5" id="Modal{servicio}Label">{#if servicio == 'Instalación_de_programas'}
+            Instalación de programas
+          {:else}
+          {servicio}
+          {/if}</h1>
+          <!-- <button
             type="button"
             class="btn-close"
             data-bs-dismiss="modal"
             aria-label="Close"
-          />
+          /> -->
         </div>
         <div class="modal-body">
           <p>{detalle}</p>
@@ -48,9 +56,9 @@
           <button
             type="button"
             class="btn btn-secondary"
-            data-bs-dismiss="modal">Close</button
+            data-bs-dismiss="modal">Cerrar</button
           >
-          <button type="button" class="btn btn-primary">Save changes</button>
+          <!-- <button type="button" class="btn btn-primary">Save changes</button> -->
         </div>
       </div>
     </div>

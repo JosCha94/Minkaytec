@@ -1,27 +1,39 @@
 <script>
   // import { page } from "$app/stores";
   // let service = $page.params.Servicio;
-let tecnicos =[];
+  let tecnicos = [];
 
   let datosSolicitud = {
-    modo_atencion : "",  
-    servicio : [],
-    caracteristicas : "",
-    direccion : "",
-    tecnico : "",
-    hora : "",
-    fecha : "",
-  }
+    modo_atencion: "",
+    servicio: [],
+    caracteristicas: "",
+    direccion: "",
+    tecnico: "",
+    hora: "",
+    fecha: "",
+  };
   // let mostrarTecnicos = async () => {
   //   const respuesta = await fetch(
   //     "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/tecnico"
   //   );
   //   const datos = await respuesta.json();
   //   tecnicos = datos;
-  //   // datosSolicitud = {}; 
-  //   console.log(tecnicos)   
+  //   // datosSolicitud = {};
+  //   console.log(tecnicos)
   // };
   // mostrarTecnicos();
+
+  let servicios = [];
+  let mostrarServicios = async () => {
+    const respuesta = await fetch(
+      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/servicios"
+    );
+    const datos = await respuesta.json();
+    servicios = datos;
+    // datosSolicitud = {};
+    console.log(servicios);
+  };
+  mostrarServicios();
 </script>
 
 <div class="container">
@@ -36,7 +48,7 @@ let tecnicos =[];
           aria-label=".form-select-lg example"
           bind:value={datosSolicitud.modo_atencion}
         >
-        <option value=""></option>
+          <option value="" />
           <option value="casa">A casa</option>
           <option value="remota">Remota</option>
         </select>
@@ -44,42 +56,28 @@ let tecnicos =[];
 
       <div class="col-12 col-md-6 mb-4">
         <p class="fw-semibold">- Selecciona el o los servicios que deseas.</p>
-        <div class="form-check-inline">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            value="Reparación"
-            bind:group={datosSolicitud.servicio}
-            id="flexCheckDefault"
-          />
-          <label class="form-check-label" for="flexCheckDefault">
-            Reparación
-          </label>
-        </div>
-        <div class="form-check-inline">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            value="Mantenimiento"
-            bind:group={datosSolicitud.servicio}
-            id="flexCheckMante"
-          />
-          <label class="form-check-label" for="flexCheckChecked">
-            Mantenimiento
-          </label>
-        </div>
-        <div class="form-check-inline">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            value="Instalación de programas"
-            bind:group={datosSolicitud.servicio}
-            id="flexCheckInsta"
-          />
-          <label class="form-check-label" for="flexCheckChecked">
-            Instalación de programas
-          </label>
-        </div>
+        {#if servicios != ""}
+          {#each servicios as servicio}
+            <div class="form-check-inline">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                value={servicio.nombre_servicio}
+                bind:group={datosSolicitud.servicio}
+                id="Check{servicio.nombre_servicio}"
+              />
+              <label class="form-check-label" for="Check{servicio.nombre_servicio}">
+                {#if servicio.nombre_servicio == "Instalación_de_programas"}
+                  Instalación de programas
+                {:else}
+                  {servicio.nombre_servicio}
+                {/if}
+              </label>
+            </div>
+          {/each}
+        {:else}
+          <h2 class="text-center">Ha ocurrido un error</h2>
+        {/if}
       </div>
 
       <div class="col-12 mb-4">
@@ -158,34 +156,32 @@ let tecnicos =[];
           disponibles
         </p>
 
-          <div class="mb-3">
-            <label for="horaPropuesta" class="form-label"
-              >Hora propuesta
-            </label><small id="requerido" class="text-danger"> * </small>
-            <input
-              type="time"
-              class="form-control"
-              id="horaPropuesta"
-              min="08:00"
-              max="22:00"
-              bind:value={datosSolicitud.hora}
-              required
-            />
-          </div>
-          <div class="mb-3">
-            <label for="fechaPropuesta" class="form-label"
-              >Fecha propuesta</label
-            ><small id="requerido" class="text-danger"> * </small>
-            <input
-              type="date"
-              class="form-control"
-              id="fechaPropuesta"
-              min="2023-01-01"
-              bind:value={datosSolicitud.fecha}
-              required
-            />
-          </div>
-
+        <div class="mb-3">
+          <label for="horaPropuesta" class="form-label"
+            >Hora propuesta
+          </label><small id="requerido" class="text-danger"> * </small>
+          <input
+            type="time"
+            class="form-control"
+            id="horaPropuesta"
+            min="08:00"
+            max="22:00"
+            bind:value={datosSolicitud.hora}
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="fechaPropuesta" class="form-label">Fecha propuesta</label
+          ><small id="requerido" class="text-danger"> * </small>
+          <input
+            type="date"
+            class="form-control"
+            id="fechaPropuesta"
+            min="2023-01-01"
+            bind:value={datosSolicitud.fecha}
+            required
+          />
+        </div>
       </div>
 
       <div class="col-12 text-center">
@@ -195,7 +191,8 @@ let tecnicos =[];
           >
         {:else if datosSolicitud.modo_atencion == "remota" && !datosSolicitud.caracteristicas == "" && !datosSolicitud.servicio == "" && !datosSolicitud.tecnico == "" && !datosSolicitud.hora == "" && !datosSolicitud.fecha == ""}
           <button class="btn btn-primary" title="Hacer Solicitud"
-            >Hacer Solicitud</button          >
+            >Hacer Solicitud</button
+          >
         {:else}
           <button
             type="button"

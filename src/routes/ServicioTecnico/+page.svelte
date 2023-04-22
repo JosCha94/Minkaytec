@@ -10,15 +10,15 @@
     Autorizado = checkAutorizacion();
   });
 
-  let servicios =[];
+  let servicios = [];
   let mostrarServicios = async () => {
     const respuesta = await fetch(
       "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/servicios"
     );
     const datos = await respuesta.json();
     servicios = datos;
-    // datosSolicitud = {}; 
-     console.log(servicios)   
+    // datosSolicitud = {};
+    console.log(servicios);
   };
   mostrarServicios();
 </script>
@@ -31,22 +31,19 @@
     <p class="fw-semibold fs-6">
       Damos servicio tecnico para Computadoras, Laptops, Tablets y Smartphones.
     </p>
-    {#each servicios as servicio}
-    <Servicio
-      servicio="{servicio.nombre_servicio}"
-      image="{servicio.imagen_url}"
-      detalle="{servicio.detalle_servicio}"
-      precio="{servicio.precio_servicio}"
-    />
-    {/each}
-    <!-- <Servicio
-      servicio="Mantenimiento"
-      image="/src/assets/images/mantenimiento.webp"
-    />
-    <Servicio
-      servicio="Reparación"
-      image="/src/assets/images/reparacion.webp"
-    /> -->
+    {#if servicios != ''}
+      {#each servicios as servicio}
+        <Servicio
+          servicio={servicio.nombre_servicio}
+          image={servicio.imagen_url}
+          detalle={servicio.detalle_servicio}
+          precio={servicio.precio_servicio}
+        />
+      {/each}
+    {:else}
+      <h2 class="text-center">No se ha podido cargar los servicios disponibles</h2>
+    {/if}
+
     <p class="fw-semibold fs-6">
       Los servicios para Tablets y Smartphones solo los damos en nuestro local,
       para los otros dispositivos podemos atenderte en tu domicilio.
