@@ -2,6 +2,7 @@
 export let tipo;
 export let image;
 export let tipoURL;
+export let titulo;
 </script>
 
 <div
@@ -14,6 +15,7 @@ export let tipoURL;
         src="{image}"
         class="card-img-top"
         alt="imagen {tipo}"
+        title="{titulo}"
       />
       <div class="card-body">
         <h2>{tipo}</h2>

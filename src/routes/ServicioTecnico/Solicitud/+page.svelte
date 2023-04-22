@@ -12,16 +12,16 @@ let tecnicos =[];
     hora : "",
     fecha : "",
   }
-  let mostrarTecnicos = async () => {
-    const respuesta = await fetch(
-      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/tecnico"
-    );
-    const datos = await respuesta.json();
-    tecnicos = datos;
-    // datosSolicitud = {}; 
-    console.log(tecnicos)   
-  };
-  mostrarTecnicos();
+  // let mostrarTecnicos = async () => {
+  //   const respuesta = await fetch(
+  //     "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/tecnico"
+  //   );
+  //   const datos = await respuesta.json();
+  //   tecnicos = datos;
+  //   // datosSolicitud = {}; 
+  //   console.log(tecnicos)   
+  // };
+  // mostrarTecnicos();
 </script>
 
 <div class="container">
@@ -136,7 +136,7 @@ let tecnicos =[];
       {/if}
       <div class="col-12 col-md-6 mb-4">
         <p class="my-3 fw-semibold">- Selecciona a uno de nuestros tecnicos</p>
-        {#each tecnicos as tecnico}
+        <!-- {#each tecnicos as tecnico}
         <div class="form-check">
           <input
             type="radio"
@@ -149,7 +149,7 @@ let tecnicos =[];
           />{tecnico.nombres+' '+tecnico.apellidos}
           <label class="form-check-label" for={'radio'+tecnico.idUsuarioRol} />
         </div>
-        {/each}
+        {/each} -->
       </div>
 
       <div class="col-12 col-md-6 mb-4">
