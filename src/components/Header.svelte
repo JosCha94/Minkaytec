@@ -1,27 +1,46 @@
 <script>
-// import { checkAutorizacion } from '../auth.js';
+  // import { checkAutorizacion } from '../auth.js';
 
-//  const Autorizado = checkAutorizacion();
-import { onMount } from 'svelte';
-import { checkAutorizacion } from '../auth.js';
+  //  const Autorizado = checkAutorizacion();
+  import { onMount } from "svelte";
+  import { checkAutorizacion } from "../auth.js";
 
-let Autorizado = false;
+  let Autorizado = false;
 
-onMount(() => {
-  Autorizado = checkAutorizacion();
-});
+  onMount(() => {
+    Autorizado = checkAutorizacion();
+  });
 
-function createCookie(cookieName, cookieValue, expirationDays) {
-	  const d = new Date();
-	  d.setTime(d.getTime() + (expirationDays * 24 * 60 * 60 * 1000));
-	  const expires = "expires="+ d.toUTCString();
-	  document.cookie = cookieName + "=" + cookieValue + ";" + expires + ";path=/";
-	}
+  function createCookie(cookieName, cookieValue, expirationDays) {
+    const d = new Date();
+    d.setTime(d.getTime() + expirationDays * 24 * 60 * 60 * 1000);
+    const expires = "expires=" + d.toUTCString();
+    document.cookie =
+      cookieName + "=" + cookieValue + ";" + expires + ";path=/";
+  }
+
+  function getCookie(name) {
+  // Obtener todas las cookies y separarlas por ";"
+  const cookies = document.cookie.split(";");
+
+  // Buscar la cookie con el nombre especificado
+  for (let i = 0; i < cookies.length; i++) {
+    const cookie = cookies[i].trim();
+    if (cookie.startsWith(name + "=")) {
+      // Si se encuentra la cookie, devolver su valor
+      return cookie.substring(name.length + 1, cookie.length);
+    }
+  }
+
+  // Si no se encuentra la cookie, devolver null
+  return null;
+}
 
   function deleteCookie(name) {
-  document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-}
-  
+    document.cookie =
+      name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+  }
+
   let datosUsuario = {
     idUsuario: null,
     nombres: "",
@@ -85,30 +104,31 @@ function createCookie(cookieName, cookieValue, expirationDays) {
     const data = await respuesta.json();
     alert(data.message);
     if (data.estado == 1) {
-      createCookie('minkaytec_auth', data.token, 7); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 7 días
+      createCookie("minkaytec_auth", data.token, 7); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 7 días
       loginDataUsr = {};
       location.reload();
     }
   };
 
   let logoutUsuario = async () => {
-
-    // const respuesta = await fetch(
-    //   "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuariologin",
-    //   {
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    //     body: JSON.stringify(dataUsuario),
-    //   }
-    // );
-    // const data = await respuesta.json();
-    // alert(data.message);
-    // if (data.estado == 1) {
+    const token = getCookie("minkaytec_auth");
+    
+    const respuesta = await fetch(
+      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuariologout",
+      {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`, 
+      },
+      }
+    );
+    const data = await respuesta.json();
+    alert(data.message);
+    if (data.estado == 1) {
       deleteCookie("minkaytec_auth");
-      location.reload()
-    // }
+      location.reload();
+    }
   };
 </script>
 
@@ -207,41 +227,44 @@ function createCookie(cookieName, cookieValue, expirationDays) {
         <div class="offcanvas-body">
           <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
             {#if Autorizado}
-            <li class="nav-item">
-              <button
-                type="button"
-                class="btn btn-link ms-0"
-                data-bs-toggle="modal"
-                data-bs-target="#modalSesion"
-              >
-                Usuario
-              </button>
-            </li>
-            <li>
-              <button type="submit" class="btn btn-danger"
-          on:click|preventDefault={logoutUsuario}>Cerrar Sesión</button>
-            </li>
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="btn btn-link ms-0"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalSesion"
+                >
+                  Usuario
+                </button>
+              </li>
+              <li>
+                <button
+                  type="submit"
+                  class="btn btn-danger"
+                  on:click|preventDefault={logoutUsuario}>Cerrar Sesión</button
+                >
+              </li>
             {:else}
-            <li class="nav-item">
-              <button
-                type="button"
-                class="btn btn-link ms-0"
-                data-bs-toggle="modal"
-                data-bs-target="#modalSesion"
-              >
-                Iniciar Sesión
-              </button>
-            </li>            
-            <li class="nav-item">
-              <button
-                type="button"
-                class="btn btn-link ms-0"
-                data-bs-toggle="modal"
-                data-bs-target="#modalRegistro"
-              >
-                Registrarse
-              </button>
-            </li>
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="btn btn-link ms-0"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalSesion"
+                >
+                  Iniciar Sesión
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="btn btn-link ms-0"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalRegistro"
+                >
+                  Registrarse
+                </button>
+              </li>
             {/if}
             <li class="nav-item">
               <a class="nav-link" aria-current="page" href="/">Home</a>
@@ -474,20 +497,31 @@ function createCookie(cookieName, cookieValue, expirationDays) {
             <label for="correoSesion" class="form-label"
               >Correo electronico</label
             >
-            <input type="email" 
-            bind:value={loginDataUsr.correo} class="form-control" id="correoSesion" />
+            <input
+              type="email"
+              bind:value={loginDataUsr.correo}
+              class="form-control"
+              id="correoSesion"
+            />
           </div>
           <div class="mb-3">
             <label for="passSesion" class="form-label">Contraseña</label>
-            <input type="password"
-            bind:value={loginDataUsr.password} class="form-control" id="passSesion" />
+            <input
+              type="password"
+              bind:value={loginDataUsr.password}
+              class="form-control"
+              id="passSesion"
+            />
           </div>
           <!-- <div class="mb-3 form-check">
             <input type="checkbox" class="form-check-input" id="exampleCheck1">
             <label class="form-check-label" for="exampleCheck1">Check me out</label>
           </div> -->
-          <button type="submit" class="btn btn-primary"
-          on:click|preventDefault={loginUsuario}>Iniciar Sesión</button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            on:click|preventDefault={loginUsuario}>Iniciar Sesión</button
+          >
           <button
             type="button"
             class="btn btn-secondary"
