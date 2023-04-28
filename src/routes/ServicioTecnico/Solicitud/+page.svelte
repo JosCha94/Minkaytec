@@ -1,39 +1,105 @@
 <script>
-  // import { page } from "$app/stores";
-  // let service = $page.params.Servicio;
+  let servicios = [];
   let tecnicos = [];
 
   let datosSolicitud = {
     modo_atencion: "",
+    dispositivo: "",
+    problema: "",
     servicio: [],
-    caracteristicas: "",
-    direccion: "",
     tecnico: "",
     hora: "",
     fecha: "",
   };
-  // let mostrarTecnicos = async () => {
-  //   const respuesta = await fetch(
-  //     "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/tecnico"
-  //   );
-  //   const datos = await respuesta.json();
-  //   tecnicos = datos;
-  //   // datosSolicitud = {};
-  //   console.log(tecnicos)
-  // };
-  // mostrarTecnicos();
 
-  let servicios = [];
+  let datosDireccion = {
+    direccion: "",
+    distrito: "",
+    referencia: "",
+  };
+
+  function getCookie(name) {
+    // Obtener todas las cookies y separarlas por ";"
+    const cookies = document.cookie.split(";");
+
+    // Buscar la cookie con el nombre especificado
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.startsWith(name + "=")) {
+        // Si se encuentra la cookie, devolver su valor
+        return cookie.substring(name.length + 1, cookie.length);
+      }
+    }
+    // Si no se encuentra la cookie, devolver null
+    return null;
+  }
+
+  let hacerSolicitud = async () => {
+    const solicitud = {
+      servicios: datosSolicitud.servicio,
+      equipo: datosSolicitud.dispositivo,
+      atencion: datosSolicitud.modo_atencion,
+      problema: datosSolicitud.problema,
+      direccion:
+        "Dirección: " +
+        datosDireccion.direccion +
+        " ,Distrito: " +
+        datosDireccion.distrito +
+        " ,Referencia: " +
+        datosDireccion.referencia,
+      fecha: datosSolicitud.fecha,
+      hora: datosSolicitud.hora,
+      tecnico: datosSolicitud.tecnico,
+    };
+    console.log(solicitud);
+    const token = getCookie("minkaytec_auth");
+    const respuesta = await fetch(
+      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/solicitudcreate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(solicitud),
+      }
+    );
+    const data = await respuesta.json();
+    alert(data.message);
+    if (data.estado == 1) {
+      location.reload();
+      // datosSolicitud = {};
+      // datosDireccion = {};
+    }
+  };
+
+  function validarObjetoLLeno(obj) {
+    for (let key in obj) {
+      if (!obj[key]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   let mostrarServicios = async () => {
     const respuesta = await fetch(
       "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/servicios"
     );
     const datos = await respuesta.json();
     servicios = datos;
-    // datosSolicitud = {};
-    console.log(servicios);
   };
+
+  let mostrarTecnicos = async () => {
+    const respuesta = await fetch(
+      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/tecnico"
+    );
+    const datos = await respuesta.json();
+    tecnicos = datos;
+  };
+
   mostrarServicios();
+  mostrarTecnicos();
 </script>
 
 <div class="container">
@@ -48,16 +114,30 @@
           aria-label=".form-select-lg example"
           bind:value={datosSolicitud.modo_atencion}
         >
-          <option value="" />
-          <option value="casa">A casa</option>
+          <option value="domicilio">A Domicilio </option>
           <option value="remota">Remota</option>
         </select>
       </div>
 
       <div class="col-12 col-md-6 mb-4">
+        <p class="fw-semibold">- Selecciona el dispositivo .</p>
+
+        <div>
+          <select
+            class="form-select form-select-lg mb-3"
+            aria-label="Default select example"
+            bind:value={datosSolicitud.dispositivo}
+          >
+            <option value="LapTop">Computadora Portatil</option>
+            <option value="Computadora">Computadora de Mesa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 mb-4">
         <p class="fw-semibold">- Selecciona el o los servicios que deseas.</p>
-        {#if servicios != ""}
-          {#each servicios as servicio}
+        {#if servicios.estado == 1}
+          {#each servicios.message as servicio}
             <div class="form-check-inline">
               <input
                 class="form-check-input"
@@ -66,7 +146,10 @@
                 bind:group={datosSolicitud.servicio}
                 id="Check{servicio.nombre_servicio}"
               />
-              <label class="form-check-label" for="Check{servicio.nombre_servicio}">
+              <label
+                class="form-check-label"
+                for="Check{servicio.nombre_servicio}"
+              >
                 {#if servicio.nombre_servicio == "Instalación_de_programas"}
                   Instalación de programas
                 {:else}
@@ -76,57 +159,67 @@
             </div>
           {/each}
         {:else}
-          <h2 class="text-center">Ha ocurrido un error</h2>
+          <h2 class="text-center">{servicios.message}</h2>
         {/if}
       </div>
 
-      <div class="col-12 mb-4">
+      <div class="col-12 col-md-6 mb-4">
         <p class="fw-semibold">
-          - Indicanos las caracteristicas del dispositivo y el problema que
-          tiene para su atención.
+          - Indicanos el problema que tiene el dispositivo para su atención.
         </p>
         <div class="form-floating">
           <textarea
             class="form-control w-100"
             placeholder="Leave a comment here"
-            id="floatingTextarea_2"
+            id="floatingTextarea_p"
             style="height: 100px;"
-            bind:value={datosSolicitud.caracteristicas}
+            bind:value={datosSolicitud.problema}
           />
-          <label for="floatingTextarea_2">Caracteristicas</label>
+          <label for="floatingTextarea_p">Problema</label>
         </div>
       </div>
 
-      {#if datosSolicitud.modo_atencion == "casa"}
+      {#if datosSolicitud.modo_atencion == "domicilio"}
         <div class="col-12 mb-4">
           <div class="row">
             <p class="mb-3 fw-semibold">
-              - Selecciona la dirección en el mapa o indica la dirección en la
-              caja de texto
+              - Completa las cajas de texto con datos sobre tu dirección
             </p>
-            <div class="col-12 col-md-6">
-              <!-- svelte-ignore a11y-missing-attribute -->
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d15308.721884520657!2d-71.53678579999999!3d-16.415658249999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1ses-419!2spe!4v1677000899171!5m2!1ses-419!2spe"
-                width="600"
-                height="450"
-                style="border:0;"
-                allowfullscreen=""
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                class="mapa"
-              />
-            </div>
-            <div class="col-12 col-md-6 mt-3 mt-md-0 bg-body">
+
+            <div class="col-12 col-md-4 mt-3 mt-md-0 bg-body">
               <div class="form-floating">
                 <textarea
                   class="form-control"
                   placeholder="Leave a comment here"
                   id="floatingTextarea2"
                   style="height: 100px"
-                  bind:value={datosSolicitud.direccion}
+                  bind:value={datosDireccion.direccion}
                 />
                 <label for="floatingTextarea2">Indica la dirección</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-4 mt-3 mt-md-0 bg-body">
+              <div class="form-floating">
+                <textarea
+                  class="form-control"
+                  placeholder="Leave a comment here"
+                  id="floatingTextarea2"
+                  style="height: 100px"
+                  bind:value={datosDireccion.distrito}
+                />
+                <label for="floatingTextarea2">Indica el distrito</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-4 mt-3 mt-md-0 bg-body">
+              <div class="form-floating">
+                <textarea
+                  class="form-control"
+                  placeholder="Leave a comment here"
+                  id="floatingTextarea2"
+                  style="height: 100px"
+                  bind:value={datosDireccion.referencia}
+                />
+                <label for="floatingTextarea2">Indica una referencia</label>
               </div>
             </div>
           </div>
@@ -134,20 +227,27 @@
       {/if}
       <div class="col-12 col-md-6 mb-4">
         <p class="my-3 fw-semibold">- Selecciona a uno de nuestros tecnicos</p>
-        <!-- {#each tecnicos as tecnico}
-        <div class="form-check">
-          <input
-            type="radio"
-            class="form-check-input"
-            id={'radio'+tecnico.idUsuarioRol}
-            name="tecnico"
-            value={tecnico.idUsuarioRol}
-            bind:group={datosSolicitud.tecnico}
-            checked
-          />{tecnico.nombres+' '+tecnico.apellidos}
-          <label class="form-check-label" for={'radio'+tecnico.idUsuarioRol} />
-        </div>
-        {/each} -->
+        {#if tecnicos.estado == 1}
+          {#each tecnicos.message as tecnico}
+            <div class="form-check">
+              <input
+                type="radio"
+                class="form-check-input"
+                id={"radio" + tecnico.idUsuarioRol}
+                name="tecnico"
+                value={tecnico.idUsuarioRol}
+                bind:group={datosSolicitud.tecnico}
+                checked
+              />{tecnico.nombres + " " + tecnico.apellidos}
+              <label
+                class="form-check-label"
+                for={"radio" + tecnico.idUsuarioRol}
+              />
+            </div>
+          {/each}
+        {:else}
+          <p>{tecnicos.message}</p>
+        {/if}
       </div>
 
       <div class="col-12 col-md-6 mb-4">
@@ -185,13 +285,17 @@
       </div>
 
       <div class="col-12 text-center">
-        {#if datosSolicitud.modo_atencion == "casa" && !datosSolicitud.caracteristicas == "" && !datosSolicitud.servicio == "" && !datosSolicitud.direccion == "" && !datosSolicitud.tecnico == "" && !datosSolicitud.hora == "" && !datosSolicitud.fecha == ""}
-          <button class="btn btn-primary" title="Hacer Solicitud"
-            >Hacer Solicitud</button
+        {#if datosSolicitud.modo_atencion == "domicilio" && validarObjetoLLeno(datosSolicitud) && validarObjetoLLeno(datosDireccion)}
+          <button
+            class="btn btn-primary"
+            title="Hacer Solicitud"
+            on:click|preventDefault={hacerSolicitud}>Hacer Solicitud</button
           >
-        {:else if datosSolicitud.modo_atencion == "remota" && !datosSolicitud.caracteristicas == "" && !datosSolicitud.servicio == "" && !datosSolicitud.tecnico == "" && !datosSolicitud.hora == "" && !datosSolicitud.fecha == ""}
-          <button class="btn btn-primary" title="Hacer Solicitud"
-            >Hacer Solicitud</button
+        {:else if datosSolicitud.modo_atencion == "remota" && validarObjetoLLeno(datosSolicitud)}
+          <button
+            class="btn btn-primary"
+            title="Hacer Solicitud"
+            on:click|preventDefault={hacerSolicitud}>Hacer Solicitud</button
           >
         {:else}
           <button
@@ -202,15 +306,6 @@
           >
         {/if}
       </div>
-      <!-- </div> -->
     </div>
   </form>
 </div>
-
-<style>
-  @media (max-width: 768px) {
-    .mapa {
-      width: 450px;
-    }
-  }
-</style>
