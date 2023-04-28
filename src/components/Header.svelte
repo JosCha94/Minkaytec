@@ -57,7 +57,7 @@
     password: "",
   };
 
-  let agregarUsuario = async () => {
+  let crearUsuario = async () => {
     const nuevoUsuario = {
       nombres: datosUsuario.nombres,
       apellidos: datosUsuario.apellidos,
@@ -104,7 +104,7 @@
     const data = await respuesta.json();
     alert(data.message);
     if (data.estado == 1) {
-      createCookie("minkaytec_auth", data.token, 7); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 7 días
+      createCookie("minkaytec_auth", data.token, 1/6); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 4 horas
       loginDataUsr = {};
       location.reload();
     }
@@ -319,7 +319,7 @@
         />
       </div>
       <div class="modal-body">
-        <form on:submit|preventDefault={agregarUsuario}>
+        <form on:submit|preventDefault={crearUsuario}>
           <div class="mb-3">
             <label for="nombres" class="form-label"
               >Nombres <small class="text-danger">*</small></label
