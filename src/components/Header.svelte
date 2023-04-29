@@ -5,7 +5,7 @@
 
   import { onMount } from "svelte";
   import { checkAutorizacion } from "../auth.js";
-  import Swal from 'sweetalert2';
+  import Swal from "sweetalert2";
   let Autorizado = false;
 
   onMount(() => {
@@ -103,13 +103,18 @@
       }
     );
     const data = await respuesta.json();
-    // alert(data.message);
-    Swal.fire(data.message);
-    if (data.estado == 1) {
-      createCookie("minkaytec_auth", data.token, 1 / 6); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 4 horas
-      loginDataUsr = {};
-      location.reload();
-    }
+    Swal.fire({
+      title: data.estado == 1 ? "¡Bienvenido!" : "¡Error!",
+      text: data.message,
+      icon: data.estado == 1 ? "success" : "error",
+      confirmButtonText: "Aceptar",
+    }).then((result) => {
+      if (data.estado == 1) {
+        createCookie("minkaytec_auth", data.token, 1 / 6); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 4 horas
+        loginDataUsr = {};
+        location.reload();
+      }
+    });
   };
 
   let logoutUsuario = async () => {
@@ -126,11 +131,17 @@
       }
     );
     const data = await respuesta.json();
-    alert(data.message);
-    if (data.estado == 1) {
-      deleteCookie("minkaytec_auth");
-      location.reload();
-    }
+    Swal.fire({
+      title: data.estado == 1 ? "¡Hasta pronto!" : "¡Error!",
+      text: data.message,
+      icon: data.estado == 1 ? "success" : "error",
+      confirmButtonText: "Aceptar",
+    }).then((result) => {
+      if (data.estado == 1) {
+        deleteCookie("minkaytec_auth");
+        location.reload();
+      }
+    });
   };
 </script>
 
