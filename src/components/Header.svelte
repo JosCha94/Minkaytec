@@ -2,6 +2,7 @@
   // import { checkAutorizacion } from '../auth.js';
 
   //  const Autorizado = checkAutorizacion();
+
   import { onMount } from "svelte";
   import { checkAutorizacion } from "../auth.js";
 
@@ -20,21 +21,21 @@
   }
 
   function getCookie(name) {
-  // Obtener todas las cookies y separarlas por ";"
-  const cookies = document.cookie.split(";");
+    // Obtener todas las cookies y separarlas por ";"
+    const cookies = document.cookie.split(";");
 
-  // Buscar la cookie con el nombre especificado
-  for (let i = 0; i < cookies.length; i++) {
-    const cookie = cookies[i].trim();
-    if (cookie.startsWith(name + "=")) {
-      // Si se encuentra la cookie, devolver su valor
-      return cookie.substring(name.length + 1, cookie.length);
+    // Buscar la cookie con el nombre especificado
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.startsWith(name + "=")) {
+        // Si se encuentra la cookie, devolver su valor
+        return cookie.substring(name.length + 1, cookie.length);
+      }
     }
-  }
 
-  // Si no se encuentra la cookie, devolver null
-  return null;
-}
+    // Si no se encuentra la cookie, devolver null
+    return null;
+  }
 
   function deleteCookie(name) {
     document.cookie =
@@ -103,32 +104,33 @@
     );
     const data = await respuesta.json();
     alert(data.message);
-    if (data.estado == 1) {
-      createCookie("minkaytec_auth", data.token, 1/6); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 4 horas
-      loginDataUsr = {};
-      location.reload();
-    }
+      if (data.estado == 1) {
+        createCookie("minkaytec_auth", data.token, 1 / 6); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 4 horas
+        loginDataUsr = {};
+        location.reload();
+      }
+
   };
 
   let logoutUsuario = async () => {
     const token = getCookie("minkaytec_auth");
-    
+
     const respuesta = await fetch(
       "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuariologout",
       {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`, 
-      },
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
       }
     );
     const data = await respuesta.json();
     alert(data.message);
-    if (data.estado == 1) {
-      deleteCookie("minkaytec_auth");
-      location.reload();
-    }
+      if (data.estado == 1) {
+        deleteCookie("minkaytec_auth");
+        location.reload();
+      }
   };
 </script>
 
