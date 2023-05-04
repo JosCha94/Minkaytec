@@ -8,6 +8,22 @@
   import Swal from "sweetalert2";
   let Autorizado = false;
 
+  let datosUsuario = {
+    idUsuario: null,
+    nombres: "",
+    apellidos: "",
+    tipo_documento: "",
+    numero_documento: "",
+    telefono: "",
+    correo: "",
+    password: "",
+  };
+
+  let loginDataUsr = {
+    correo: "",
+    password: "",
+  };
+
   onMount(() => {
     Autorizado = checkAutorizacion();
   });
@@ -42,21 +58,14 @@
       name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
   }
 
-  let datosUsuario = {
-    idUsuario: null,
-    nombres: "",
-    apellidos: "",
-    tipo_documento: "",
-    numero_documento: "",
-    telefono: "",
-    correo: "",
-    password: "",
-  };
-
-  let loginDataUsr = {
-    correo: "",
-    password: "",
-  };
+  function validarObjetoLLeno(obj) {
+    for (let key in obj) {
+      if (!obj[key]) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   let crearUsuario = async () => {
     const nuevoUsuario = {
@@ -80,41 +89,59 @@
       }
     );
     const data = await respuesta.json();
-    alert(data.message);
-    if (data.estado == 1) {
-      datosUsuario = {};
-    }
-  };
 
-  let loginUsuario = async () => {
-    const dataUsuario = {
-      correo: loginDataUsr.correo,
-      password: loginDataUsr.password,
-    };
-
-    const respuesta = await fetch(
-      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuariologin",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(dataUsuario),
-      }
-    );
-    const data = await respuesta.json();
     Swal.fire({
-      title: data.estado == 1 ? "¡Bienvenido!" : "¡Error!",
+      title: data.estado == 1 ? "¡Usuario creado!" : "¡Error!",
       text: data.message,
       icon: data.estado == 1 ? "success" : "error",
       confirmButtonText: "Aceptar",
     }).then((result) => {
       if (data.estado == 1) {
-        createCookie("minkaytec_auth", data.token, 1 / 6); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 4 horas
-        loginDataUsr = {};
-        location.reload();
+        datosUsuario = {};
       }
     });
+  };
+
+  let loginUsuario = async () => {
+    try {
+      const dataUsuario = {
+        correo: loginDataUsr.correo,
+        password: loginDataUsr.password,
+      };
+
+      const respuesta = await fetch(
+        "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuariologin",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(dataUsuario),
+        }
+      );
+      const data = await respuesta.json();
+      Swal.fire({
+        title: data.estado == 1 ? "¡Bienvenido!" : "¡Error!",
+        text: data.message,
+        icon: data.estado == 1 ? "success" : "error",
+        confirmButtonText: "Aceptar",
+      }).then((result) => {
+        if (data.estado == 1) {
+          createCookie("minkaytec_auth", data.token, 1 / 6); // Crea una cookie llamada "miCookie" con valor "miValor" que expirará en 4 horas
+          loginDataUsr = {};
+          location.reload();
+        }
+      });
+
+    } catch (error) {
+      // console.log("No se pudo conectar a la base de datos:", error);
+      Swal.fire({
+        title: "¡Error!",
+        text: 'No se puede iniciar sesion por el momento, intentelo mas tarde',
+        icon: "error",
+        confirmButtonText: "Aceptar"
+      });
+    }
   };
 
   let logoutUsuario = async () => {
@@ -241,14 +268,7 @@
           <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
             {#if Autorizado}
               <li class="nav-item">
-                <button
-                  type="button"
-                  class="btn btn-link ms-0"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalSesion"
-                >
-                  Usuario
-                </button>
+                <a class="nav-link" aria-current="page" href="/Sesion">Usuario</a>
               </li>
               <li>
                 <button

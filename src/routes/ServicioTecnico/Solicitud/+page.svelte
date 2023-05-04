@@ -1,4 +1,7 @@
 <script>
+  import { checkAutorizacion } from "../../../auth";
+  import { onMount } from "svelte";
+
   let servicios = [];
   let tecnicos = [];
 
@@ -17,6 +20,38 @@
     distrito: "",
     referencia: "",
   };
+
+  let mostrarServicios = async () => {
+    try {
+      const respuesta = await fetch(
+        "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/servicios"
+      );
+      const datos = await respuesta.json();
+      servicios = datos;
+    } catch (error) {
+      // console.log("No se pudo conectar a la base de datos:", error);
+    }
+  };
+
+  let mostrarTecnicos = async () => {
+    try {
+      const respuesta = await fetch(
+        "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/tecnico"
+      );
+      const datos = await respuesta.json();
+      tecnicos = datos;
+    } catch (error) {
+      // console.log("No se pudo conectar a la base de datos:", error);
+    }
+  };
+
+  onMount(async () => {
+    if (!checkAutorizacion()) {
+      window.location.href = "/";
+    }
+    await mostrarServicios();
+    await mostrarTecnicos();
+  });
 
   function getCookie(name) {
     // Obtener todas las cookies y separarlas por ";"
@@ -81,25 +116,6 @@
     }
     return true;
   }
-
-  let mostrarServicios = async () => {
-    const respuesta = await fetch(
-      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/servicios"
-    );
-    const datos = await respuesta.json();
-    servicios = datos;
-  };
-
-  let mostrarTecnicos = async () => {
-    const respuesta = await fetch(
-      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/tecnico"
-    );
-    const datos = await respuesta.json();
-    tecnicos = datos;
-  };
-
-  mostrarServicios();
-  mostrarTecnicos();
 </script>
 
 <div class="container">
@@ -159,7 +175,9 @@
             </div>
           {/each}
         {:else}
-          <h2 class="text-center">{servicios.message}</h2>
+          <h3 class="text-center">
+            No se puede mostrar los servicios por ahora
+          </h3>
         {/if}
       </div>
 
@@ -246,7 +264,9 @@
             </div>
           {/each}
         {:else}
-          <p>{tecnicos.message}</p>
+          <h3 class="text-center">
+            No se puede mostrar a los tecnicos por ahora
+          </h3>
         {/if}
       </div>
 

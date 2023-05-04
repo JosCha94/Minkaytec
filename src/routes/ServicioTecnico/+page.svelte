@@ -6,21 +6,24 @@
 
   let Autorizado = false;
 
-  onMount(() => {
-    Autorizado = checkAutorizacion();
-  });
-
   let servicios = [];
   let mostrarServicios = async () => {
-    const respuesta = await fetch(
-      "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/servicios"
-    );
+    try {
+    const respuesta = await fetch("http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/servicios");
     const datos = await respuesta.json();
     servicios = datos;
-    // datosSolicitud = {};
-    console.log(servicios);
+    // console.log(servicios);
+  } catch (error) {
+    console.log("No se pudo conectar a la base de datos:", error);
+
+  }
   };
-  mostrarServicios();
+
+  onMount(async () => {
+    Autorizado = checkAutorizacion(); 
+    await mostrarServicios();
+  });
+ 
 </script>
 
 <div class="container">
@@ -31,8 +34,8 @@
     <p class="fw-semibold fs-6">
       Damos servicio tecnico para Computadoras, Laptops, Tablets y Smartphones.
     </p>
-    {#if servicios != ''}
-      {#each servicios as servicio}
+    {#if servicios.estado == 1}
+      {#each servicios.message as servicio}
         <Servicio
           servicio={servicio.nombre_servicio}
           image={servicio.imagen_url}
@@ -40,6 +43,7 @@
           precio={servicio.precio_servicio}
         />
       {/each}
+
     {:else}
       <h2 class="text-center">No se ha podido cargar los servicios disponibles</h2>
     {/if}
