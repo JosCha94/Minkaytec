@@ -1,5 +1,5 @@
 <script>
-  import { checkAutorizacion } from "../../../auth";
+  import { checkAutorizacion, getCookie, validarObjetoLLeno } from "../../../auth";
   import { onMount } from "svelte";
 
   let servicios = [];
@@ -53,22 +53,6 @@
     await mostrarTecnicos();
   });
 
-  function getCookie(name) {
-    // Obtener todas las cookies y separarlas por ";"
-    const cookies = document.cookie.split(";");
-
-    // Buscar la cookie con el nombre especificado
-    for (let i = 0; i < cookies.length; i++) {
-      const cookie = cookies[i].trim();
-      if (cookie.startsWith(name + "=")) {
-        // Si se encuentra la cookie, devolver su valor
-        return cookie.substring(name.length + 1, cookie.length);
-      }
-    }
-    // Si no se encuentra la cookie, devolver null
-    return null;
-  }
-
   let hacerSolicitud = async () => {
     const solicitud = {
       servicios: datosSolicitud.servicio,
@@ -107,15 +91,6 @@
       // datosDireccion = {};
     }
   };
-
-  function validarObjetoLLeno(obj) {
-    for (let key in obj) {
-      if (!obj[key]) {
-        return false;
-      }
-    }
-    return true;
-  }
 </script>
 
 <div class="container">

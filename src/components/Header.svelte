@@ -4,7 +4,7 @@
   //  const Autorizado = checkAutorizacion();
 
   import { onMount } from "svelte";
-  import { checkAutorizacion } from "../auth.js";
+  import { checkAutorizacion, getCookie, createCookie, deleteCookie } from "../auth.js";
   import Swal from "sweetalert2";
   let Autorizado = false;
 
@@ -27,45 +27,6 @@
   onMount(() => {
     Autorizado = checkAutorizacion();
   });
-
-  function createCookie(cookieName, cookieValue, expirationDays) {
-    const d = new Date();
-    d.setTime(d.getTime() + expirationDays * 24 * 60 * 60 * 1000);
-    const expires = "expires=" + d.toUTCString();
-    document.cookie =
-      cookieName + "=" + cookieValue + ";" + expires + ";path=/";
-  }
-
-  function getCookie(name) {
-    // Obtener todas las cookies y separarlas por ";"
-    const cookies = document.cookie.split(";");
-
-    // Buscar la cookie con el nombre especificado
-    for (let i = 0; i < cookies.length; i++) {
-      const cookie = cookies[i].trim();
-      if (cookie.startsWith(name + "=")) {
-        // Si se encuentra la cookie, devolver su valor
-        return cookie.substring(name.length + 1, cookie.length);
-      }
-    }
-
-    // Si no se encuentra la cookie, devolver null
-    return null;
-  }
-
-  function deleteCookie(name) {
-    document.cookie =
-      name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-  }
-
-  function validarObjetoLLeno(obj) {
-    for (let key in obj) {
-      if (!obj[key]) {
-        return false;
-      }
-    }
-    return true;
-  }
 
   let crearUsuario = async () => {
     const nuevoUsuario = {
@@ -268,7 +229,7 @@
           <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
             {#if Autorizado}
               <li class="nav-item">
-                <a class="nav-link" aria-current="page" href="/Sesion">Usuario</a>
+                <a class="nav-link" aria-current="page" href="/Perfil_usuario">Usuario</a>
               </li>
               <li>
                 <button
