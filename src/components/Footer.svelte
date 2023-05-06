@@ -1,5 +1,5 @@
 <footer>
-  <div class="container">
+  <!-- <div class="container"> -->
     <div class="row">
       <!-- <div class="col-12 col-sm-6 col-lg-4 text-center"><p>Mapa del sitio</p></div>
             <div class="col-12 col-sm-6 col-lg-4 text-center"><p>Algo más</p></div>
@@ -10,7 +10,7 @@
         </p>
       </div>
     </div>
-  </div>
+  <!-- </div> -->
 </footer>
 
 <style>
