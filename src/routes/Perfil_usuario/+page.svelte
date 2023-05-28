@@ -20,12 +20,42 @@
   let vistaActiva = "perfil";
   let changePass = false;
   let usuario = {};
+  let solicitud = [];
 
   let mostrarUsuario = async () => {
     try {
       const token = getCookie("minkaytec_auth");
       const respuesta = await fetch(
         "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/usuario",
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      const datos = await respuesta.json();
+      usuario = datos;
+      datosUsuario = {
+        nombres: usuario.message.nombres,
+        apellidos: usuario.message.apellidos,
+        tipo_documento: usuario.message.tipo_documento,
+        numero_documento: usuario.message.numero_documento,
+        telefono: usuario.message.telefono,
+        correo: usuario.message.correo,
+      };
+      // console.log(usuario);
+    } catch (error) {
+      console.log("No se pudo conectar a la base de datos:", error);
+    }
+  };
+
+  let mostrarSolicitudes = async () => {
+    try {
+      const token = getCookie("minkaytec_auth");
+      const respuesta = await fetch(
+        "http://localhost/Minkaytec/Laravel_minkaytec_api/public/api/solicitud",
         {
           method: "GET",
           headers: {
@@ -60,6 +90,7 @@
       window.location.href = "/";
     }
     await mostrarUsuario();
+    await mostrarSolicitudes();
   });
 
   let cambiar = (vista) => {
@@ -137,8 +168,7 @@
         confirmButtonText: "Aceptar",
       }).then((result) => {
         if (data.estado == 1) {
-          mostrarUsuario();
-          editar = false;
+          passUsuario();
         }
       });
     } catch (error) {
